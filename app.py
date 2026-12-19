@@ -141,7 +141,8 @@ kmeans = KMeans(n_clusters=num_clusters, init='k-means++', random_state=42)
 df['Cluster'] = kmeans.fit_predict(X_scaled)
 
 # 6. Header Title Section (Simplified & Styled)
-st.title("🏷️ Customer Segmentation Engine")
+# CHANGE: "Engine" renamed to "Dashboard"
+st.title("🏷️ Customer Segmentation Dashboard")
 st.markdown("<p style='font-size:16px; margin-top:-10px; color:#5C0632; font-weight: 600;'>Transforming complex customer behaviors into elegant marketing segments using Unsupervised AI.</p>", unsafe_allow_html=True)
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -200,13 +201,15 @@ with tab1:
             linewidth=0.6
         )
 
-        ax.set_title('Mathematical Boundary Map', fontsize=12, weight='bold', color='#5C0632')
+        # CHANGE: title says what the chart really shows
+        ax.set_title('Customer Clusters', fontsize=12, weight='bold', color='#5C0632')
         ax.set_xlabel('Annual Income (k$)', fontsize=10, weight='bold', color='#5C0632')
         ax.set_ylabel('Spending Score (1-100)', fontsize=10, weight='bold', color='#5C0632')
         ax.grid(True, linestyle=':', alpha=0.5, color='#FFB6C1')
         ax.legend(title='👑 Cluster ID', facecolor='#FFFFFF', edgecolor='#FFB6C1')
         
         st.pyplot(fig)
+        plt.close(fig)  # CHANGE: frees memory when the slider is moved
 
     with col2:
         st.markdown("### 📊 Segment Demographic Profiles")
@@ -228,18 +231,22 @@ with tab2:
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("### 🔍 Filter and Search Raw Consumer Database")
     
-    # Adding interactive search directly onto the data layout
-    search_term = st.text_input("⚡ Quick Filter rows by Gender (Male / Female):", "")
+    # CHANGE: dropdown instead of text box (typing "male" also matched "female")
+    gender = st.selectbox("Filter by gender:", ["All", "Male", "Female"])
     
     filtered_df = df.copy()
-    if search_term:
-        filtered_df = filtered_df[filtered_df['Genre'].str.contains(search_term, case=False, na=False)]
+    if gender != "All":
+        filtered_df = filtered_df[filtered_df["Genre"] == gender]
         
     st.dataframe(filtered_df, use_container_width=True)
 
 with tab3:
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("### 🎯 Executive Marketing Strategy Matrix")
+    
+    # CHANGE: warns when the labels below no longer match the chosen K
+    if num_clusters != 5:
+        st.info("These strategy labels are written for K = 5. Set K to 5 in the sidebar to match.")
     
     st.markdown("""
     When $K=5$, the data engine maps perfectly to these specific executive blueprints:
@@ -252,4 +259,7 @@ with tab3:
       * *Strategy:* Provide utility-driven messaging, family-focused value offers, and high-durability campaign points.
     * **☕ Cluster ID 0 - The Stable Core Shoppers:** Average Income, Average Spending.
       * *Strategy:* Maintain baseline engagement via generic newsletter subscriptions, standard store discounts, and holiday promos.
+    * **🪙 Cluster ID 4 - The Budget-Conscious:** Low Income, Low Spending.
+      * *Strategy:* Low-cost loyalty perks, clearance offers and value bundles.
     """)
+
